@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Evita correr dos veces lo mismo si se pushean commits seguidos al mismo PR.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, build y migraciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: carpoo
+          POSTGRES_PASSWORD: carpoo
+          POSTGRES_DB: carpoo
+        ports:
+          - 5432:5432
+        # Espera a que Postgres esté listo antes de empezar los pasos.
+        options: >-
+          --health-cmd="pg_isready -U carpoo -d carpoo"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    env:
+      # Valores de CI: no son secretos reales. Solo sirven para que la app compile
+      # y para apuntar a la base descartable del servicio postgres de arriba.
+      DATABASE_URL: postgresql://carpoo:carpoo@localhost:5432/carpoo
+      APP_URL: http://localhost:3000
+      AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret-1234567890
+      DEMO_LOGIN: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Validar schema de Prisma
+        run: npx prisma validate
+
+      - name: Aplicar migraciones en una BD vacía
+        run: npx prisma migrate deploy
+
+      - name: Cargar seed (verifica que el seed siga funcionando)
+        run: npm run db:seed
+
+      - name: Build (incluye chequeo de tipos)
+        run: npm run build
+
+      - name: Auditar dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
