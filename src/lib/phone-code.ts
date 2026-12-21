@@ -1,4 +1,5 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { env } from "./env";
 
 /**
  * Códigos de verificación del teléfono.
@@ -9,11 +10,7 @@ import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
  */
 
 function clave(): string {
-  const secreto = process.env.AUTH_SECRET;
-  if (!secreto || secreto.length < 16) {
-    throw new Error("Falta AUTH_SECRET en el archivo .env (usá una cadena larga y aleatoria).");
-  }
-  return secreto;
+  return env.AUTH_SECRET;
 }
 
 /** Código de 6 dígitos, incluyendo ceros a la izquierda. */
