@@ -491,7 +491,15 @@ El deploy usa **Postgres** (Neon/Supabase) porque el sistema de archivos es efí
    ```
 
 4. **Deploy**: `vercel-build` genera el schema Postgres (agregando `directUrl` si corresponde),
-   corre `prisma db push` contra la base de producción, compila y publica.
+   aplica migraciones (`prisma migrate deploy`) **solo en deploys de producción** y compila.
+   Los previews saltean migraciones para no tocar la base por accidente (se puede forzar con
+   `MIGRATE_ON_BUILD=true` si el preview tiene su propia BD).
+   > **Si la base de producción ya existía y antes se manejaba con `db push`** (sin historial de
+   > migraciones), la primera vez hay que marcar la migración inicial como aplicada *una sola vez*
+   > (no ejecuta SQL, solo registra el baseline). Con la URL directa de prod:
+   > `npx prisma migrate resolve --applied 20261126000000_init --schema prisma/schema.postgres.prisma`
+   > (después de generar ese schema con `node scripts/preparar-postgres.mjs`). Recién ahí el
+   > próximo deploy aplica migraciones normalmente.
 5. **Datos de ejemplo (opcional)**, una sola vez:
 
    ```bash
@@ -503,10 +511,8 @@ El deploy usa **Postgres** (Neon/Supabase) porque el sistema de archivos es efí
 
 6. Si querés login con Google/Facebook en producción, cargá los callbacks del dominio de Vercel.
 
-> En local y en Docker se usan **migraciones versionadas** (`prisma/migrations/`); el deploy de
-> Vercel todavía usa `prisma db push` contra Neon con un schema de deploy generado. Ninguno copia
-> filas: solo sincronizan estructura. **Nunca apuntes tu `.env` local a producción.** Unificar ese
-> último paso con migrations está en el roadmap.
+> En local, Docker y Vercel se usan **migraciones versionadas** (`prisma/migrations/`). Ninguno
+> copia filas: solo aplican cambios de estructura. **Nunca apuntes tu `.env` local a producción.**
 
 > Con `DEMO_LOGIN="true"` cualquiera entra con un email a una cuenta **que no sea real** (las
 > cuentas con contraseña, Google o Facebook nunca se pisan). Está bien para el demo; en un producto

@@ -3,7 +3,7 @@
  *
  * `prisma/schema.prisma` es la fuente de verdad (PostgreSQL). Este script crea
  * una copia para el build y, si hay una conexión directa disponible, agrega
- * `directUrl` para que `prisma db push` no corra a través del pooler.
+ * `directUrl` para que las migraciones no corran a través del pooler.
  *
  * Variables de conexión directa aceptadas:
  *   - DIRECT_URL              (Supabase: puerto 5432)
