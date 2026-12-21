@@ -17,11 +17,19 @@ export function normalizePhone(input: string): string | null {
   }
   if (digits.startsWith("0")) digits = digits.slice(1);
   // El "15" del celular va después del código de área (2 a 4 dígitos).
-  if (digits.length >= 2) {
-    const areaLength = digits.length >= 11 ? 4 : 2;
-    const area = digits.slice(0, areaLength);
-    const rest = digits.slice(areaLength);
-    if (rest.startsWith("15")) digits = area + rest.slice(2);
+  // Solo si el número es largo (incluye el 15): un número de 10 dígitos ya está
+  // normalizado y puede contener "15" como parte real del número (ej. 291 555...).
+  if (digits.length >= 11) {
+    for (const areaLength of [2, 3, 4]) {
+      const rest = digits.slice(areaLength);
+      if (rest.startsWith("15")) {
+        const candidate = digits.slice(0, areaLength) + rest.slice(2);
+        if (candidate.length >= 10 && candidate.length <= 10) {
+          digits = candidate;
+          break;
+        }
+      }
+    }
   }
 
   if (digits.length < 8 || digits.length > 12) return null;

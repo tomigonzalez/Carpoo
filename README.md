@@ -585,6 +585,7 @@ con un PR revisado. Así se ve el progreso real, no una lista de deseos.
 | `npm run build` | Build de producción + chequeo de tipos |
 | `npm run start` | Sirve el build |
 | `npm run lint` | ESLint |
+| `npm run test` | Tests automáticos (Vitest) |
 | `npm run db:migrate` | Genera y aplica una migration nueva (Admin) |
 | `npm run db:migrate:deploy` | Aplica migraciones sin generar nuevas (setup / contenedor) |
 | `npm run db:backup` | Guarda un dump en `backups/` antes de migrar |
