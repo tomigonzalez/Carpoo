@@ -2,19 +2,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "./db";
+import { env } from "./env";
 import type { User } from "@prisma/client";
 
 const COOKIE_NAME = "carpoo_sesion";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 días
 
 function secret(): Uint8Array {
-  const value = process.env.AUTH_SECRET;
-  if (!value || value.length < 16) {
-    throw new Error(
-      "Falta AUTH_SECRET en el archivo .env (usá una cadena larga y aleatoria).",
-    );
-  }
-  return new TextEncoder().encode(value);
+  return new TextEncoder().encode(env.AUTH_SECRET);
 }
 
 /** Guarda la sesión del usuario en una cookie firmada (no se puede falsificar). */

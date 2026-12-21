@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { env } from "./env";
 
 /**
  * Cookie del flujo OAuth firmada con AUTH_SECRET.
@@ -21,11 +22,7 @@ type EstadoOAuth = {
 export type DatosOAuth = Omit<EstadoOAuth, "exp">;
 
 function clave(): string {
-  const secreto = process.env.AUTH_SECRET;
-  if (!secreto || secreto.length < 16) {
-    throw new Error("Falta AUTH_SECRET en el archivo .env (usá una cadena larga y aleatoria).");
-  }
-  return secreto;
+  return env.AUTH_SECRET;
 }
 
 function firmar(cuerpo: string): string {
